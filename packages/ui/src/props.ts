@@ -1,28 +1,14 @@
-import type { ButtonHTMLAttributes, ReactElement, ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 export type IssueType = "task" | "bug" | "story";
 export type Priority = "low" | "medium" | "high";
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "danger";
-}
-
 export interface FieldProps {
   label: string;
   hint?: string;
+  disabled?: boolean;
   error?: string;
   children: ReactElement;
-}
-
-export interface DialogProps {
-  title: string;
-  onClose: () => void;
-  busy?: boolean;
-  children: ReactNode;
-}
-
-export interface TagProps {
-  children: string;
 }
 
 export interface TypeIconProps {
@@ -41,7 +27,7 @@ export interface IssueCardProps {
     priority: Priority;
     labels: string[];
   };
-  onOpen: () => void;
+  onOpen: (opener: HTMLDivElement) => void;
   onDragStart?: () => void;
   onDragEnd?: () => void;
   disabled?: boolean;

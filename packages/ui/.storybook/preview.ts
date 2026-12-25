@@ -1,9 +1,9 @@
 import type { Preview } from "@storybook/react-vite";
-import "../src/tokens.css";
+import "../src/styles/globals.css";
 
 export default {
   tags: ["autodocs"],
   parameters: {
-    options: { storySort: { order: ["Foundations", "Components"] } },
+    options: { storySort: { order: ["Foundations", "Components", "Primitives"] } },
   },
 } satisfies Preview;

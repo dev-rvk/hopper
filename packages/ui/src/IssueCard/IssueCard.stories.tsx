@@ -14,6 +14,13 @@ const issue: IssueCardProps["issue"] = {
 const meta = {
   title: "Components/Issue card",
   component: IssueCard,
+  decorators: [
+    (Story) => (
+      <div className="max-w-xs">
+        <Story />
+      </div>
+    ),
+  ],
   args: { issue, onOpen: fn(), onDragStart: fn() },
 } satisfies Meta<typeof IssueCard>;
 export default meta;
