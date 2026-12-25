@@ -1,0 +1,45 @@
+import type { CreateIssue, ErrorResponse, Issue, IssueFields, UpdateIssue } from "./types";
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly field?: keyof IssueFields,
+  ) {
+    super(message);
+  }
+}
+
+export function requestError(error: unknown) {
+  return error instanceof ApiError ? error : new ApiError("Could not reach Hopper. Try again.");
+}
+
+async function request(path: string, method: string, fields?: UpdateIssue) {
+  const response = await fetch(`/api/issues${path}`, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(fields),
+  });
+  if (!response.ok) {
+    const data: ErrorResponse | null = await response.json().catch(() => null);
+    throw new ApiError(
+      data?.error?.message || "Hopper could not complete the request. Try again.",
+      data?.error?.field,
+    );
+  }
+  return response;
+}
+
+export const api = {
+  async list(): Promise<Issue[]> {
+    return (await request("", "GET")).json();
+  },
+  async create(fields: CreateIssue): Promise<Issue> {
+    return (await request("", "POST", fields)).json();
+  },
+  async update(number: number, fields: UpdateIssue): Promise<Issue> {
+    return (await request(`/${number}`, "PATCH", fields)).json();
+  },
+  async delete(number: number) {
+    await request(`/${number}`, "DELETE");
+  },
+};

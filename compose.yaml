@@ -1,0 +1,39 @@
+name: hopper
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: web
+    ports:
+      - "127.0.0.1:4646:4646"
+    volumes:
+      - hopper-data:/data
+    environment:
+      HOPPER_DB: /data/hopper.db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:4646/api/issues').then(r => process.exit(r.ok ? 0 : 1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    mem_limit: 512m
+
+  storybook:
+    profiles: [design]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: storybook
+    ports:
+      - "127.0.0.1:6006:6006"
+
+volumes:
+  hopper-data:

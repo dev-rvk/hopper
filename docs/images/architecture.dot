@@ -1,0 +1,33 @@
+digraph Hopper {
+  graph [bgcolor="white", rankdir=LR, pad=0.25, nodesep=0.38, ranksep=0.50,
+         fontname="Helvetica", fontcolor="#17302E", fontsize=16]
+  node [shape=box, style="rounded,filled", fillcolor="white", color="#59736E",
+        fontname="Helvetica", fontcolor="#17302E", fontsize=14, margin="0.20,0.13"]
+  edge [color="#47635F", arrowsize=0.7, fontname="Helvetica", fontsize=11, fontcolor="#344E49"]
+
+  browser [label="Browser", fillcolor="#E9AE2B"]
+  subgraph cluster_next {
+    label="Next.js app"
+    style="rounded,filled"
+    color="#C6D3D0"
+    fillcolor="#EDF2F1"
+    margin=18
+    page [label="Static page\nBoard client"]
+    routes [label="Go routes\nroute.go"]
+    http [label="HTTP adapter\ninternal/httpapi"]
+    issue [label="Issue service and store port\ninternal/issue", fillcolor="#DDE5E3"]
+    store [label="SQLite adapter\ninternal/sqlite"]
+    routes -> http -> issue
+    store -> issue [label="implements"]
+    { rank=same; page; routes }
+    { rank=same; http; store }
+  }
+  db [label="SQLite\nhopper.db", fillcolor="#DDE5E3"]
+  ui [label="packages/ui", fillcolor="#DDE5E3"]
+  stories [label="Storybook"]
+  browser -> page [label="loads"]
+  browser -> routes [label="JSON"]
+  page -> ui [label="uses"]
+  stories -> ui [label="documents"]
+  store -> db [label="reads and writes"]
+}

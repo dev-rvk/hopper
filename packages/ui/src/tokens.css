@@ -1,0 +1,42 @@
+:root {
+  --steel: #dde5e3;
+  --trough: #c6d3d0;
+  --ink: #17302e;
+  --surface: #ffffff;
+  --grain: #e9ae2b;
+  --task: #2f6fb0;
+  --bug: #b3261e;
+  --story: #2f8a57;
+  --muted: #415957;
+  --line: #abbdb9;
+  --border: #607673;
+  --focus: #105b9d;
+
+  --font-heading: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --text-small: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-column: 1rem;
+  --text-name: 1.5rem;
+  --text-page: 1.75rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 5px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+}

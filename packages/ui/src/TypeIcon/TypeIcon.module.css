@@ -1,0 +1,11 @@
+.task {
+  color: var(--task);
+}
+
+.bug {
+  color: var(--bug);
+}
+
+.story {
+  color: var(--story);
+}

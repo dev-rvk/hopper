@@ -1,0 +1,95 @@
+.samples {
+  display: grid;
+  gap: var(--space-3);
+  font: var(--text-body) / 1.4 var(--font-body);
+  color: var(--ink);
+}
+
+.samples > div {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.samples span {
+  display: block;
+  height: var(--space-6);
+  width: var(--space-8);
+  outline: 1px solid var(--line);
+  background: var(--ink);
+}
+
+.samples .steel {
+  background: var(--steel);
+}
+.samples .trough {
+  background: var(--trough);
+}
+.samples .ink {
+  background: var(--ink);
+}
+.samples .surface {
+  background: var(--surface);
+}
+.samples .grain {
+  background: var(--grain);
+}
+.samples .task {
+  background: var(--task);
+}
+.samples .bug {
+  background: var(--bug);
+}
+.samples .story {
+  background: var(--story);
+}
+.samples .muted {
+  background: var(--muted);
+}
+.samples .line {
+  background: var(--line);
+}
+.samples .border {
+  background: var(--border);
+}
+.samples .focus {
+  background: var(--focus);
+}
+
+.page {
+  font: 700 var(--text-page) / 1.2 var(--font-heading);
+}
+.name {
+  font: 700 var(--text-name) / 1.2 var(--font-heading);
+}
+.column {
+  font: 700 var(--text-column) / 1.4 var(--font-heading);
+}
+.body {
+  font-size: var(--text-body);
+}
+.small {
+  font-size: var(--text-small);
+}
+
+.samples .step1 {
+  width: var(--space-1);
+}
+.samples .step2 {
+  width: var(--space-2);
+}
+.samples .step3 {
+  width: var(--space-3);
+}
+.samples .step4 {
+  width: var(--space-4);
+}
+.samples .step5 {
+  width: var(--space-5);
+}
+.samples .step6 {
+  width: var(--space-6);
+}
+.samples .step8 {
+  width: var(--space-8);
+}

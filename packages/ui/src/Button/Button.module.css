@@ -1,0 +1,36 @@
+.button {
+  min-height: 36px;
+  padding: 6px var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: 600 var(--text-body) / 1.4 var(--font-body);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--grain);
+  color: var(--ink);
+}
+
+.secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+}
+
+.danger {
+  background: var(--bug);
+  color: var(--surface);
+}
+
+.button:disabled {
+  background: var(--steel);
+  color: var(--muted);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+.button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
