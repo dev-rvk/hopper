@@ -6,6 +6,13 @@ import { BoardColumn } from "./BoardColumn";
 const meta = {
   title: "Components/Board column",
   component: BoardColumn,
+  decorators: [
+    (Story) => (
+      <div className="max-w-xs">
+        <Story />
+      </div>
+    ),
+  ],
   args: { title: "In progress", count: 0 },
 } satisfies Meta<typeof BoardColumn>;
 export default meta;

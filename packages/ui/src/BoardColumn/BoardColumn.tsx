@@ -1,6 +1,8 @@
+"use client";
+
 import { useId } from "react";
+import { Badge } from "../components/badge";
 import type { BoardColumnProps } from "../props";
-import styles from "./BoardColumn.module.css";
 
 export function BoardColumn({
   title,
@@ -14,7 +16,7 @@ export function BoardColumn({
   const id = useId();
   return (
     <section
-      className={styles.column}
+      className="flex min-h-64 min-w-0 flex-col gap-3 rounded-3xl bg-muted p-3 data-[target=true]:inset-ring-2 data-[target=true]:inset-ring-primary"
       aria-labelledby={id}
       data-target={dropTarget}
       onDragOver={(event) => {
@@ -35,8 +37,11 @@ export function BoardColumn({
         onDrop?.();
       }}
     >
-      <h2 id={id}>
-        {title} <span>{count}</span>
+      <h2 id={id} className="flex items-center gap-2 px-1 py-1 text-sm font-semibold">
+        {title}{" "}
+        <Badge variant="outline" className="tabular-nums">
+          {count}
+        </Badge>
       </h2>
       {children}
     </section>

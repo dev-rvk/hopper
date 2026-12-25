@@ -53,7 +53,7 @@ The browser fetches issues after loading the static page. In development, each G
 
 | Folder                      | Responsibility                                                                    |
 | --------------------------- | --------------------------------------------------------------------------------- |
-| `apps/web/app`              | Contains the page, layout, global styles and Go route entry points.               |
+| `apps/web/app`              | Contains the page, layout and Go route entry points.                              |
 | `apps/web/features/board`   | Contains the board, issue form, API client, board logic and tests.                |
 | `apps/web/internal/issue`   | Defines the service, validation rules and store interface.                        |
 | `apps/web/internal/httpapi` | Decodes requests and maps results to HTTP responses.                              |
@@ -61,6 +61,18 @@ The browser fetches issues after loading the static page. In development, each G
 | `apps/web/internal/app`     | Opens the database on first use and connects the adapters to the service.         |
 | `packages/ui`               | Contains design tokens, reusable components, stories and Storybook configuration. |
 | `docs/images`               | Contains the board image and the Graphviz diagram source and output.              |
+
+## Design system
+
+The app and Storybook share the light theme in `packages/ui/src/styles/globals.css`. It combines the shadcn/ui Base Maia preset (`b7Br7G7Ci`) with Mist neutrals, Emerald accents, medium radii and three issue type colours. The stylesheet loads Inter from Fontsource. Icons come from Lucide, apart from the Hopper mark. Tailwind CSS compiles the same stylesheet through PostCSS in Next.js and through the Vite plugin in Storybook.
+
+To add a component, run the following command from the repository root, replacing `<name>` with the registry name.
+
+```sh
+pnpm dlx shadcn@latest add -c apps/web <name>
+```
+
+The two `components.json` files direct shared components to `packages/ui/src/components`. Import them from `@hopper/ui/components/<name>`. Keep generated files intact and compose Hopper components in their own folders under `packages/ui/src`. Add stories outside the generated directory and check the result with `pnpm storybook`. Use `--dry-run` to preview changes and `--diff` to review updates.
 
 ## HTTP API
 

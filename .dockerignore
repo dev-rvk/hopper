@@ -5,3 +5,7 @@
 **/*.tsbuildinfo
 **/next-env.d.ts
 .git
+
+.agents
+.claude
+skills-lock.json

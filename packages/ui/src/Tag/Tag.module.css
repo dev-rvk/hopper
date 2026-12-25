@@ -1,8 +1,0 @@
-.tag {
-  padding: 1px 6px;
-  border-radius: 3px;
-  font: 500 var(--text-small) / 1.5 var(--font-body);
-  overflow-wrap: anywhere;
-  background: var(--steel);
-  color: var(--ink);
-}

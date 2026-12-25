@@ -1,7 +1,23 @@
-import { Button, Dialog, Field } from "@hopper/ui";
+"use client";
+
+import { Field } from "@hopper/ui";
+import { Alert, AlertTitle } from "@hopper/ui/components/alert";
+import { Button } from "@hopper/ui/components/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@hopper/ui/components/dialog";
+import { FieldGroup, FieldSet } from "@hopper/ui/components/field";
+import { Input } from "@hopper/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@hopper/ui/components/native-select";
+import { Textarea } from "@hopper/ui/components/textarea";
+import { CircleAlertIcon } from "lucide-react";
 import { type SubmitEvent, useLayoutEffect, useRef, useState } from "react";
 import { type ApiError, api, requestError } from "./api";
-import styles from "./IssueDialog.module.css";
 import { parseLabels, statuses } from "./logic";
 import type { Issue, IssueFields } from "./types";
 
@@ -18,10 +34,13 @@ export function IssueDialog({ issue, onClose, onSave, onDelete }: Props) {
 
   const form = useRef<HTMLFormElement>(null);
   const initial = useRef<FormData>(null);
+  const title = useRef<HTMLInputElement>(null);
 
-  useLayoutEffect(() => {
-    if (form.current) initial.current = new FormData(form.current);
-  }, []);
+  function captureForm(node: HTMLFormElement | null) {
+    form.current = node;
+    // The portal can mount after the dialog's first layout effect.
+    if (node) initial.current ??= new FormData(node);
+  }
 
   useLayoutEffect(() => {
     if (error) {
@@ -78,66 +97,103 @@ export function IssueDialog({ issue, onClose, onSave, onDelete }: Props) {
   }
 
   return (
-    <Dialog title={issue ? `HOP-${issue.number}` : "Create issue"} onClose={onClose} busy={busy}>
-      <form ref={form} onSubmit={submit}>
-        <fieldset className={styles.fields} disabled={busy}>
-          <div className={styles.content}>
-            <Field label="Title" error={fieldError("title")}>
-              <input name="title" defaultValue={issue?.title} aria-required="true" />
-            </Field>
-            <Field label="Description" error={fieldError("description")}>
-              <textarea name="description" rows={10} defaultValue={issue?.description} />
-            </Field>
-          </div>
-          <div className={styles.details}>
-            <h3>Details</h3>
-            <Field label="Status" error={fieldError("status")}>
-              <select name="status" defaultValue={issue?.status ?? "todo"}>
-                {statuses.map(({ value, name }) => (
-                  <option key={value} value={value}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Type" error={fieldError("type")}>
-              <select name="type" defaultValue={issue?.type ?? "task"}>
-                <option value="task">Task</option>
-                <option value="bug">Bug</option>
-                <option value="story">Story</option>
-              </select>
-            </Field>
-            <Field label="Priority" error={fieldError("priority")}>
-              <select name="priority" defaultValue={issue?.priority ?? "medium"}>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-              </select>
-            </Field>
-            <Field label="Labels" hint="Separate labels with commas." error={fieldError("labels")}>
-              <input name="labels" defaultValue={issue?.labels.join(", ")} />
-            </Field>
-          </div>
-        </fieldset>
-        {error && !error.field && (
-          <p role="alert" tabIndex={-1} className={styles.error}>
-            {error.message}
-          </p>
-        )}
-        <div className={styles.actions}>
-          {issue && (
-            <Button variant="danger" onClick={remove} disabled={busy}>
-              Delete issue
-            </Button>
+    <Dialog
+      open
+      disablePointerDismissal
+      onOpenChange={(open) => {
+        if (!open && !busy) onClose();
+      }}
+    >
+      <DialogContent
+        aria-busy={busy}
+        initialFocus={title}
+        finalFocus={false}
+        showCloseButton={false}
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain p-4 sm:max-w-[52rem] sm:p-6"
+      >
+        <DialogHeader>
+          <DialogTitle>{issue ? `HOP-${issue.number}` : "Create issue"}</DialogTitle>
+        </DialogHeader>
+        <form ref={captureForm} onSubmit={submit} className="flex min-w-0 flex-col gap-5">
+          <FieldSet
+            className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(15rem,35%)] md:gap-6"
+            disabled={busy}
+          >
+            <FieldGroup className="min-w-0 gap-4">
+              <Field label="Title" disabled={busy} error={fieldError("title")}>
+                <Input ref={title} name="title" defaultValue={issue?.title} aria-required="true" />
+              </Field>
+              <Field label="Description" disabled={busy} error={fieldError("description")}>
+                <Textarea
+                  name="description"
+                  rows={10}
+                  defaultValue={issue?.description}
+                  className="field-sizing-fixed h-32 resize-y md:h-auto"
+                />
+              </Field>
+            </FieldGroup>
+            <FieldGroup className="min-w-0 gap-4 rounded-2xl bg-muted p-4">
+              <h3 className="font-semibold">Details</h3>
+              <Field label="Status" disabled={busy} error={fieldError("status")}>
+                <NativeSelect name="status" defaultValue={issue?.status ?? "todo"}>
+                  {statuses.map(({ value, name }) => (
+                    <NativeSelectOption key={value} value={value}>
+                      {name}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </Field>
+              <Field label="Type" disabled={busy} error={fieldError("type")}>
+                <NativeSelect name="type" defaultValue={issue?.type ?? "task"}>
+                  <NativeSelectOption value="task">Task</NativeSelectOption>
+                  <NativeSelectOption value="bug">Bug</NativeSelectOption>
+                  <NativeSelectOption value="story">Story</NativeSelectOption>
+                </NativeSelect>
+              </Field>
+              <Field label="Priority" disabled={busy} error={fieldError("priority")}>
+                <NativeSelect name="priority" defaultValue={issue?.priority ?? "medium"}>
+                  <NativeSelectOption value="low">Low</NativeSelectOption>
+                  <NativeSelectOption value="medium">Medium</NativeSelectOption>
+                  <NativeSelectOption value="high">High</NativeSelectOption>
+                </NativeSelect>
+              </Field>
+              <Field
+                label="Labels"
+                disabled={busy}
+                hint="Separate labels with commas."
+                error={fieldError("labels")}
+              >
+                <Input name="labels" defaultValue={issue?.labels.join(", ")} />
+              </Field>
+            </FieldGroup>
+          </FieldSet>
+          {error && !error.field && (
+            <Alert variant="destructive" tabIndex={-1}>
+              <CircleAlertIcon />
+              <AlertTitle>{error.message}</AlertTitle>
+            </Alert>
           )}
-          <Button className={styles.cancel} variant="secondary" onClick={onClose} disabled={busy}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={busy}>
-            {issue ? "Save changes" : "Create issue"}
-          </Button>
-        </div>
-      </form>
+          <DialogFooter className="flex-col">
+            {issue && (
+              <Button
+                type="button"
+                variant="destructive"
+                className="sm:mr-auto"
+                onClick={remove}
+                disabled={busy}
+              >
+                Delete issue
+              </Button>
+            )}
+            <DialogClose disabled={busy} render={<Button type="button" variant="outline" />}>
+              Cancel
+            </DialogClose>
+            <Button type="submit" disabled={busy}>
+              {issue ? "Save changes" : "Create issue"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
     </Dialog>
   );
 }
