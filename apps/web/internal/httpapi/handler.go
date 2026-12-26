@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 
 	"hopper.local/web/internal/issue"
@@ -23,7 +24,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		host = r.Host
 	}
-	if host != "localhost" && host != "127.0.0.1" {
+	if strings.ToLower(host) != "localhost" && host != "127.0.0.1" {
 		fail(w, 403, "Open Hopper on localhost or 127.0.0.1.", "")
 		return
 	}

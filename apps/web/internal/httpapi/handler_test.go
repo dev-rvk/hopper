@@ -136,6 +136,18 @@ func TestErrors(t *testing.T) {
 	}
 }
 
+func TestLocalhostCaseInsensitive(t *testing.T) {
+	h := newHandler(t)
+	for _, host := range []string{"Localhost:4646", "LOCALHOST"} {
+		t.Run(host, func(t *testing.T) {
+			r := request("GET", "", "")
+			r.Host = host
+			var items []issue.Issue
+			run(t, h, r, 200, &items)
+		})
+	}
+}
+
 func TestHostAndMediaType(t *testing.T) {
 	h := newHandler(t)
 	for _, method := range []string{"GET", "POST", "PATCH", "DELETE"} {
