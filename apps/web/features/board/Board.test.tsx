@@ -177,3 +177,28 @@ it("keeps the dialog text when the issue has changed elsewhere", async () => {
   expect(screen.getByRole("dialog")).toBeTruthy();
   expect(screen.getByDisplayValue("Keep this text")).toBeTruthy();
 });
+
+it("restores the card and unlocks the board when a move gets no answer in ten seconds", async () => {
+  const controller = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
+  showBoard();
+  const card = await screen.findByRole("button", { name: /HOP-1/ });
+  const done = screen.getByRole("region", { name: /Done/ });
+  fetchMock.mockImplementationOnce(
+    (_input, init) =>
+      new Promise((_resolve, reject) => {
+        const signal = init?.signal;
+        signal?.addEventListener("abort", () => reject(signal.reason));
+      }),
+  );
+  fireEvent.dragStart(card, { dataTransfer: { setData: vi.fn() } });
+  fireEvent.dragOver(done);
+  fireEvent.drop(done);
+  expect(timeout).toHaveBeenCalledWith(10_000);
+  controller.abort(new DOMException("The operation timed out.", "TimeoutError"));
+  expect((await screen.findByRole("alert")).textContent).toBe("Could not reach Hopper. Try again.");
+  const todo = screen.getByRole("region", { name: /To do/ });
+  expect(within(todo).getByText(issue.title)).toBeTruthy();
+  expect(screen.getByRole("button", { name: /HOP-1/ }).matches(":disabled")).toBe(false);
+  expect(screen.getByRole("button", { name: "Create issue" }).matches(":disabled")).toBe(false);
+});

@@ -79,7 +79,7 @@ export function IssueDialog({ issue, onClose, onSave, onDelete }: Props) {
         const changes = Object.fromEntries(
           Object.entries(fields).filter(([name]) => data.get(name) !== initial.current?.get(name)),
         );
-        onSave(await api.update(issue.number, changes, issue.updatedAt));
+        onSave(await api.update(issue.number, changes, { version: issue.updatedAt }));
       } else {
         onSave(await api.create(fields));
       }
