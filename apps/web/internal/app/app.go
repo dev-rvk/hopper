@@ -9,7 +9,27 @@ import (
 	"hopper.local/web/internal/sqlite"
 )
 
-var Handler = httpapi.Handler{Service: sync.OnceValues(open)}
+var Handler = httpapi.Handler{Service: retryUntilOpen(open)}
+
+// retryUntilOpen reuses the first successful result. Failures are not cached.
+func retryUntilOpen(open func() (issue.Service, error)) func() (issue.Service, error) {
+	var mu sync.Mutex
+	var service issue.Service
+	var opened bool
+	return func() (issue.Service, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		if opened {
+			return service, nil
+		}
+		result, err := open()
+		if err != nil {
+			return issue.Service{}, err
+		}
+		service, opened = result, true
+		return service, nil
+	}
+}
 
 func open() (issue.Service, error) {
 	path := os.Getenv("HOPPER_DB")
