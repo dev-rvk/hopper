@@ -43,6 +43,8 @@ func TestCreate(t *testing.T) {
 			Issue{Title: "T", Type: "task", Status: "todo", Priority: "medium", Labels: []string{}}},
 		{"explicit defaults and done", Changes{Title: new("T"), Type: new("task"), Status: new("done"), Priority: new("medium")},
 			Issue{Title: "T", Type: "task", Status: "done", Priority: "medium", Labels: []string{}}},
+		{"visible title with invisible characters", Changes{Title: new("\u200b👩\u200d🔧\u200b")},
+			Issue{Title: "\u200b👩\u200d🔧\u200b", Type: "task", Status: "todo", Priority: "medium", Labels: []string{}}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			got, err := service.Create(t.Context(), test.changes)
@@ -70,6 +72,8 @@ func TestInvalidChanges(t *testing.T) {
 	}{
 		{"missing title", Changes{}, "title"},
 		{"blank title", Changes{Title: new(" \t\n ")}, "title"},
+		{"zero-width space title", Changes{Title: new("\u200b")}, "title"},
+		{"invisible title", Changes{Title: new(" \u200b\u2060\ufeff\u00ad\u3164\ufe0f\x00 ")}, "title"},
 		{"long title", Changes{Title: new(strings.Repeat("é", 201))}, "title"},
 		{"long description", Changes{Description: new(strings.Repeat("米", 20001))}, "description"},
 		{"bad type", Changes{Type: new("other")}, "type"},
