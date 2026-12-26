@@ -76,7 +76,7 @@ The two `components.json` files direct shared components to `packages/ui/src/com
 
 ## HTTP API
 
-Use `localhost` or `127.0.0.1` as the host. Set `Content-Type: application/json` on all writes, including DELETE. POST and PATCH take one JSON object. The body limit is 1 MiB.
+Use `localhost` (case-insensitive) or `127.0.0.1` as the host. Set `Content-Type: application/json` on all writes, including DELETE. POST and PATCH take one JSON object. The body limit is 1 MiB.
 
 | Request                       | Response                                                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------ |
