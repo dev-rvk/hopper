@@ -102,7 +102,7 @@ curl -H 'Content-Type: application/json' \
 | `priority`    | Choose `low`, `medium` (default) or `high`.                                                                                                                                           |
 | `labels`      | Use up to ten distinct labels of 1 to 30 code points, with a visible character and no commas. Hopper trims and lowercases them and keeps first occurrences in order. Default is `[]`. |
 
-To avoid overwriting a newer change, send the `updatedAt` value that you read in a quoted `If-Match` header on PATCH, such as `If-Match: "2026-01-01T00:00:00.123Z"`. Hopper returns 412 and changes nothing if the issue has changed since. A PATCH without this header is not checked.
+To avoid overwriting a newer change, send the `updatedAt` value that you read in a quoted `If-Match` header on PATCH, such as `If-Match: "2026-01-01T00:00:00.123Z"`. Hopper returns 412 and changes nothing if the issue has changed since. A PATCH without this header, or with `If-Match: *`, is not checked.
 
 The API ignores other input fields. Each response issue includes a database-assigned `number` (displayed as `HOP-1` for number 1) and UTC timestamps `createdAt` and `updatedAt` in RFC 3339 format. A PATCH changes `updatedAt` only when it changes a field value. Deleted numbers are never reused.
 

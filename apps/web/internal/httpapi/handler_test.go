@@ -207,3 +207,19 @@ func TestStaleUpdate(t *testing.T) {
 		t.Fatalf("patch without If-Match: %+v", updated)
 	}
 }
+
+func TestWildcardIfMatch(t *testing.T) {
+	h := newHandler(t)
+	var created, updated issue.Issue
+	run(t, h, request("POST", "", `{"title":"Check"}`), 201, &created)
+	patch := func(number string) *http.Request {
+		r := request("PATCH", number, `{"status":"done"}`)
+		r.Header.Set("If-Match", "*")
+		return r
+	}
+	run(t, h, patch("1"), 200, &updated)
+	if updated.Status != "done" {
+		t.Fatalf("change not saved: %+v", updated)
+	}
+	run(t, h, patch("42"), 404, &errorResponse{})
+}
