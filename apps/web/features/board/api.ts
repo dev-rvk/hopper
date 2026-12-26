@@ -4,6 +4,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly field?: keyof IssueFields,
+    readonly status?: number,
   ) {
     super(message);
   }
@@ -24,6 +25,7 @@ async function request(path: string, method: string, fields?: UpdateIssue) {
     throw new ApiError(
       data?.error?.message || "Hopper could not complete the request. Try again.",
       data?.error?.field,
+      response.status,
     );
   }
   return response;
@@ -40,6 +42,11 @@ export const api = {
     return (await request(`/${number}`, "PATCH", fields)).json();
   },
   async delete(number: number) {
-    await request(`/${number}`, "DELETE");
+    try {
+      await request(`/${number}`, "DELETE");
+    } catch (error) {
+      // The issue is already gone, for example after a delete in another tab.
+      if (!(error instanceof ApiError && error.status === 404)) throw error;
+    }
   },
 };
