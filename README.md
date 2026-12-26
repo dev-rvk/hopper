@@ -1,6 +1,6 @@
 # Hopper
 
-Hopper is a local issue board for one person. Create an issue, then drag its card between To do, In progress, In review and Done. To move a card with the keyboard, open it, change its status and save. Each column lists higher priorities first and breaks ties by issue number, lowest first. If you change a field and then press Escape or select Cancel, Hopper asks before it discards your changes.
+Hopper is a local issue board for one person. Create an issue, then drag its card between To do, In progress, In review and Done. To move a card with the keyboard, open it, change its status and save. Each column lists higher priorities first and breaks ties by issue number, lowest first. If you change a field and then press Escape or select Cancel, Hopper asks before it discards your changes. If the issue changed after you opened it, for example in another tab, Hopper refuses the save and keeps your text in the dialog. Copy your text, then reload the page.
 
 ![The Hopper issue board](docs/images/board.png)
 
@@ -102,6 +102,8 @@ curl -H 'Content-Type: application/json' \
 | `priority`    | Choose `low`, `medium` (default) or `high`.                                                                                                                                           |
 | `labels`      | Use up to ten distinct labels of 1 to 30 code points, with a visible character and no commas. Hopper trims and lowercases them and keeps first occurrences in order. Default is `[]`. |
 
+To avoid overwriting a newer change, send the `updatedAt` value that you read in a quoted `If-Match` header on PATCH, such as `If-Match: "2026-01-01T00:00:00.123Z"`. Hopper returns 412 and changes nothing if the issue has changed since. A PATCH without this header is not checked.
+
 The API ignores other input fields. Each response issue includes a database-assigned `number` (displayed as `HOP-1` for number 1) and UTC timestamps `createdAt` and `updatedAt` in RFC 3339 format. A PATCH changes `updatedAt` only when it changes a field value. Deleted numbers are never reused.
 
 Errors contain a message and, when applicable, the field to correct.
@@ -110,7 +112,7 @@ Errors contain a message and, when applicable, the field to correct.
 { "error": { "message": "Enter a title of 1 to 200 characters.", "field": "title" } }
 ```
 
-The API returns 400 for invalid input, 403 for a disallowed host, 404 for an unknown issue, 413 for an oversized body, 415 for the wrong media type and 500 for internal errors. The server logs internal details.
+The API returns 400 for invalid input, 403 for a disallowed host, 404 for an unknown issue, 412 for an outdated `If-Match` value, 413 for an oversized body, 415 for the wrong media type and 500 for internal errors. The server logs internal details.
 
 ## Configuration
 

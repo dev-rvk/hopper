@@ -29,6 +29,9 @@ func (s Service) Create(ctx context.Context, changes Changes) (Issue, error) {
 
 func (s Service) Update(ctx context.Context, number int64, changes Changes) (Issue, error) {
 	return s.Store.Update(ctx, number, func(i *Issue) error {
+		if v := changes.ExpectedVersion; v != nil && *v != i.UpdatedAt.Format(time.RFC3339Nano) {
+			return ErrConflict
+		}
 		return i.apply(changes)
 	})
 }

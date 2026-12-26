@@ -162,3 +162,18 @@ it("sends only the changed status when editing an issue", async () => {
   await user.click(screen.getByRole("button", { name: "Save changes" }));
   expect(JSON.parse(String(fetchMock.mock.lastCall?.[1]?.body))).toEqual({ status: "done" });
 });
+
+it("keeps the dialog text when the issue has changed elsewhere", async () => {
+  const user = showBoard();
+  await user.click(await screen.findByText(issue.title));
+  await user.type(screen.getByLabelText("Description"), "Keep this text");
+  const message = "This issue has changed. Copy your text, then reload the page.";
+  fetchMock.mockResolvedValueOnce(Response.json({ error: { message } }, { status: 412 }));
+  await user.click(screen.getByRole("button", { name: "Save changes" }));
+  expect(new Headers(fetchMock.mock.lastCall?.[1]?.headers).get("If-Match")).toBe(
+    `"${issue.updatedAt}"`,
+  );
+  expect((await screen.findByRole("alert")).textContent).toBe(message);
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.getByDisplayValue("Keep this text")).toBeTruthy();
+});
