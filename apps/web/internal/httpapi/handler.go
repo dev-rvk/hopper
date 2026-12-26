@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"strconv"
+	"strings"
 	"unicode/utf8"
 
 	"hopper.local/web/internal/issue"
@@ -66,6 +67,10 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	switch r.Method {
 	case http.MethodPatch:
+		if match := r.Header.Get("If-Match"); match != "" {
+			version := strings.Trim(match, `"`)
+			changes.ExpectedVersion = &version
+		}
 		i, err := service.Update(r.Context(), number, changes)
 		if err != nil {
 			writeError(w, err)
