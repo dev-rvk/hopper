@@ -52,6 +52,13 @@ export function IssueDialog({ issue, onClose, onSave, onDelete }: Props) {
     return error?.field === field ? error.message : undefined;
   }
 
+  function canDiscard() {
+    if (!form.current || !initial.current) return true;
+    const unchanged =
+      JSON.stringify([...new FormData(form.current)]) === JSON.stringify([...initial.current]);
+    return unchanged || window.confirm("Discard your changes?");
+  }
+
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -101,7 +108,7 @@ export function IssueDialog({ issue, onClose, onSave, onDelete }: Props) {
       open
       disablePointerDismissal
       onOpenChange={(open) => {
-        if (!open && !busy) onClose();
+        if (!open && !busy && canDiscard()) onClose();
       }}
     >
       <DialogContent

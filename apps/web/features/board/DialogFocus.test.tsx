@@ -67,3 +67,19 @@ it("focuses the board heading after deletion", async () => {
   await user.click(screen.getByRole("button", { name: "Delete issue" }));
   expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Board" }));
 });
+
+it("asks before Escape or Cancel discards changes", async () => {
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const { user } = await openCard();
+  const description = () => screen.getByLabelText<HTMLTextAreaElement>("Description");
+  await user.type(description(), "Latch is loose");
+  await user.keyboard("{Escape}");
+  expect(confirm).toHaveBeenLastCalledWith("Discard your changes?");
+  expect(description().value).toBe("Latch is loose");
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(confirm).toHaveBeenCalledTimes(2);
+  expect(description().value).toBe("Latch is loose");
+  confirm.mockReturnValue(true);
+  await user.keyboard("{Escape}");
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
