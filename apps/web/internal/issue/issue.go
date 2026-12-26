@@ -26,6 +26,8 @@ type Changes struct {
 	Status      *string   `json:"status"`
 	Priority    *string   `json:"priority"`
 	Labels      *[]string `json:"labels"`
+	// ExpectedVersion is the UpdatedAt of the copy that the client edited.
+	ExpectedVersion *string `json:"-"`
 }
 
 type ValidationError struct {
@@ -36,6 +38,8 @@ type ValidationError struct {
 func (e *ValidationError) Error() string { return e.Message }
 
 var ErrNotFound = errors.New("Issue not found. Refresh the board and try again.")
+
+var ErrConflict = errors.New("This issue has changed. Copy your text, then reload the page.")
 
 type Store interface {
 	List(context.Context) ([]Issue, error)

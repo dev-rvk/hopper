@@ -58,7 +58,7 @@ export function Board() {
     setIssues(replace({ ...dragging, status }));
     try {
       const signal = AbortSignal.timeout(10_000);
-      setIssues(replace(await api.update(dragging.number, { status }, signal)));
+      setIssues(replace(await api.update(dragging.number, { status }, { signal })));
     } catch (err) {
       setIssues(issues);
       setError(requestError(err).message);

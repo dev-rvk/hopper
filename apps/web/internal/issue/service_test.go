@@ -86,6 +86,7 @@ func TestInvalidChanges(t *testing.T) {
 		{"blank priority", Changes{Priority: new("")}, "priority"},
 		{"too many labels", Changes{Labels: &[]string{"a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"}}, "labels"},
 		{"blank label", Changes{Labels: &[]string{"a", " "}}, "labels"},
+		{"invisible label", Changes{Labels: &[]string{"a", " \u200b\u2060\ufeff\u00ad\u3164\ufe0f\x00 "}}, "labels"},
 		{"long label", Changes{Labels: &[]string{strings.Repeat("米", 31)}}, "labels"},
 		{"comma in label", Changes{Labels: &[]string{"a,b"}}, "labels"},
 	} {

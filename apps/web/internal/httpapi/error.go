@@ -27,6 +27,8 @@ func writeError(w http.ResponseWriter, err error) {
 		fail(w, 400, invalid.Message, invalid.Field)
 	} else if errors.Is(err, issue.ErrNotFound) {
 		fail(w, 404, issue.ErrNotFound.Error(), "")
+	} else if errors.Is(err, issue.ErrConflict) {
+		fail(w, 412, issue.ErrConflict.Error(), "")
 	} else {
 		log.Printf("Hopper: %v", err)
 		fail(w, 500, "Hopper could not access the board. Check the server log and try again.", "")

@@ -4,6 +4,7 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly field?: keyof IssueFields,
+    readonly status?: number,
   ) {
     super(message);
   }
@@ -13,10 +14,19 @@ export function requestError(error: unknown) {
   return error instanceof ApiError ? error : new ApiError("Could not reach Hopper. Try again.");
 }
 
-async function request(path: string, method: string, fields?: UpdateIssue, signal?: AbortSignal) {
+type UpdateOptions = { version?: string; signal?: AbortSignal };
+
+async function request(
+  path: string,
+  method: string,
+  fields?: UpdateIssue,
+  { version, signal }: UpdateOptions = {},
+) {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (version) headers["If-Match"] = `"${version}"`;
   const response = await fetch(`/api/issues${path}`, {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(fields),
     signal,
   });
@@ -25,6 +35,7 @@ async function request(path: string, method: string, fields?: UpdateIssue, signa
     throw new ApiError(
       data?.error?.message || "Hopper could not complete the request. Try again.",
       data?.error?.field,
+      response.status,
     );
   }
   return response;
@@ -37,10 +48,15 @@ export const api = {
   async create(fields: CreateIssue): Promise<Issue> {
     return (await request("", "POST", fields)).json();
   },
-  async update(number: number, fields: UpdateIssue, signal?: AbortSignal): Promise<Issue> {
-    return (await request(`/${number}`, "PATCH", fields, signal)).json();
+  async update(number: number, fields: UpdateIssue, options?: UpdateOptions): Promise<Issue> {
+    return (await request(`/${number}`, "PATCH", fields, options)).json();
   },
   async delete(number: number) {
-    await request(`/${number}`, "DELETE");
+    try {
+      await request(`/${number}`, "DELETE");
+    } catch (error) {
+      // The issue is already gone, for example after a delete in another tab.
+      if (!(error instanceof ApiError && error.status === 404)) throw error;
+    }
   },
 };

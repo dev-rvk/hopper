@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 	"testing/iotest"
+	"time"
 
 	"hopper.local/web/internal/issue"
 	"hopper.local/web/internal/sqlite"
@@ -136,6 +137,18 @@ func TestErrors(t *testing.T) {
 	}
 }
 
+func TestLocalhostCaseInsensitive(t *testing.T) {
+	h := newHandler(t)
+	for _, host := range []string{"Localhost:4646", "LOCALHOST"} {
+		t.Run(host, func(t *testing.T) {
+			r := request("GET", "", "")
+			r.Host = host
+			var items []issue.Issue
+			run(t, h, r, 200, &items)
+		})
+	}
+}
+
 func TestHostAndMediaType(t *testing.T) {
 	h := newHandler(t)
 	for _, method := range []string{"GET", "POST", "PATCH", "DELETE"} {
@@ -165,5 +178,32 @@ func TestOpenFailure(t *testing.T) {
 	run(t, h, request("GET", "", ""), 500, &response)
 	if response.Error.Message == "" || strings.Contains(response.Error.Message, "private details") {
 		t.Fatalf("unexpected error: %+v", response)
+	}
+}
+
+func TestStaleUpdate(t *testing.T) {
+	h := newHandler(t)
+	var created, updated issue.Issue
+	run(t, h, request("POST", "", `{"title":"Check"}`), 201, &created)
+	patch := func(version time.Time, description string) *http.Request {
+		r := request("PATCH", "1", `{"description":"`+description+`"}`)
+		r.Header.Set("If-Match", `"`+version.Format(time.RFC3339Nano)+`"`)
+		return r
+	}
+	run(t, h, patch(created.UpdatedAt, "First"), 200, &updated)
+	var failure errorResponse
+	run(t, h, patch(created.UpdatedAt, "Second"), 412, &failure)
+	if failure.Error.Message != "This issue has changed. Copy your text, then reload the page." {
+		t.Fatalf("unexpected error: %+v", failure)
+	}
+	var items []issue.Issue
+	run(t, h, request("GET", "", ""), 200, &items)
+	if items[0].Description != "First" {
+		t.Fatalf("first save overwritten: %+v", items[0])
+	}
+	run(t, h, patch(items[0].UpdatedAt, "Third"), 200, &updated)
+	run(t, h, request("PATCH", "1", `{"description":"Fourth"}`), 200, &updated)
+	if updated.Description != "Fourth" {
+		t.Fatalf("patch without If-Match: %+v", updated)
 	}
 }
