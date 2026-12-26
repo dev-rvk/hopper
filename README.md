@@ -114,7 +114,7 @@ The API returns 400 for invalid input, 403 for a disallowed host, 404 for an unk
 
 ## Configuration
 
-Both `pnpm dev` and `pnpm start` use `apps/web/data/hopper.db` by default. Set `HOPPER_DB` to choose another file. Relative paths resolve from `apps/web`. The first request creates the parent directory and applies the schema. Compose sets `HOPPER_DB=/data/hopper.db` inside the `hopper-data` volume.
+Both `pnpm dev` and `pnpm start` use `apps/web/data/hopper.db` by default. Set `HOPPER_DB` to choose another file. Relative paths resolve from `apps/web`. The first request creates the parent directory and applies the schema. If Hopper cannot open the database, the next request tries again. Compose sets `HOPPER_DB=/data/hopper.db` inside the `hopper-data` volume.
 
 If native file watching is unavailable, run `WATCHPACK_POLLING=1000 pnpm dev` to poll for changes.
 
