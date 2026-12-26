@@ -1,6 +1,6 @@
 # Hopper
 
-Hopper is a local issue board for one person. Create an issue, then drag its card between To do, In progress, In review and Done. To move a card with the keyboard, open it, change its status and save. Each column lists higher priorities first and breaks ties by issue number, lowest first. If you change a field and then press Escape or select Cancel, Hopper asks before it discards your changes. If the issue changed after you opened it, for example in another tab, Hopper refuses the save and keeps your text in the dialog. Copy your text, then reload the page.
+Hopper is a local issue board for one person. Create an issue, then drag its card between To do, In progress, In review and Done. To move a card with the keyboard, open it, change its status and save. Each column lists higher priorities first and breaks ties by issue number, lowest first. If you change a field and then press Escape or select Cancel, Hopper asks before it discards your changes. If you delete an issue that is already gone, for example one deleted in another tab, Hopper closes the dialog and removes the card. If the issue changed after you opened it, for example in another tab, Hopper refuses the save and keeps your text in the dialog. Copy your text, then reload the page.
 
 ![The Hopper issue board](docs/images/board.png)
 
