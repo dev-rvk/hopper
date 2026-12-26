@@ -29,6 +29,9 @@ func (s Service) Create(ctx context.Context, changes Changes) (Issue, error) {
 
 func (s Service) Update(ctx context.Context, number int64, changes Changes) (Issue, error) {
 	return s.Store.Update(ctx, number, func(i *Issue) error {
+		if v := changes.ExpectedVersion; v != nil && *v != i.UpdatedAt.Format(time.RFC3339Nano) {
+			return ErrConflict
+		}
 		return i.apply(changes)
 	})
 }
@@ -79,7 +82,7 @@ func (i *Issue) apply(c Changes) error {
 		i.Labels = []string{}
 		for _, raw := range *c.Labels {
 			label := strings.ToLower(strings.TrimSpace(raw))
-			if label == "" || utf8.RuneCountInString(label) > 30 || strings.Contains(label, ",") {
+			if strings.TrimFunc(label, invisible) == "" || utf8.RuneCountInString(label) > 30 || strings.Contains(label, ",") {
 				return &ValidationError{Field: "labels", Message: "Use 1 to 30 characters per label, without commas."}
 			}
 			if !slices.Contains(i.Labels, label) {

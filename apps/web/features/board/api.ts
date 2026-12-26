@@ -14,10 +14,12 @@ export function requestError(error: unknown) {
   return error instanceof ApiError ? error : new ApiError("Could not reach Hopper. Try again.");
 }
 
-async function request(path: string, method: string, fields?: UpdateIssue) {
+async function request(path: string, method: string, fields?: UpdateIssue, version?: string) {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (version) headers["If-Match"] = `"${version}"`;
   const response = await fetch(`/api/issues${path}`, {
     method,
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(fields),
   });
   if (!response.ok) {
@@ -38,8 +40,8 @@ export const api = {
   async create(fields: CreateIssue): Promise<Issue> {
     return (await request("", "POST", fields)).json();
   },
-  async update(number: number, fields: UpdateIssue): Promise<Issue> {
-    return (await request(`/${number}`, "PATCH", fields)).json();
+  async update(number: number, fields: UpdateIssue, version?: string): Promise<Issue> {
+    return (await request(`/${number}`, "PATCH", fields, version)).json();
   },
   async delete(number: number) {
     try {
