@@ -57,7 +57,8 @@ export function Board() {
     const replace = (card: Issue) => issues.map((i) => (i.number === card.number ? card : i));
     setIssues(replace({ ...dragging, status }));
     try {
-      setIssues(replace(await api.update(dragging.number, { status })));
+      const signal = AbortSignal.timeout(10_000);
+      setIssues(replace(await api.update(dragging.number, { status }, signal)));
     } catch (err) {
       setIssues(issues);
       setError(requestError(err).message);

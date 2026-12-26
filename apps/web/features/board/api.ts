@@ -13,11 +13,12 @@ export function requestError(error: unknown) {
   return error instanceof ApiError ? error : new ApiError("Could not reach Hopper. Try again.");
 }
 
-async function request(path: string, method: string, fields?: UpdateIssue) {
+async function request(path: string, method: string, fields?: UpdateIssue, signal?: AbortSignal) {
   const response = await fetch(`/api/issues${path}`, {
     method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(fields),
+    signal,
   });
   if (!response.ok) {
     const data: ErrorResponse | null = await response.json().catch(() => null);
@@ -36,8 +37,8 @@ export const api = {
   async create(fields: CreateIssue): Promise<Issue> {
     return (await request("", "POST", fields)).json();
   },
-  async update(number: number, fields: UpdateIssue): Promise<Issue> {
-    return (await request(`/${number}`, "PATCH", fields)).json();
+  async update(number: number, fields: UpdateIssue, signal?: AbortSignal): Promise<Issue> {
+    return (await request(`/${number}`, "PATCH", fields, signal)).json();
   },
   async delete(number: number) {
     await request(`/${number}`, "DELETE");
