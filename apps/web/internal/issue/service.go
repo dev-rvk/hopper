@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -39,7 +40,7 @@ func (i *Issue) apply(c Changes) error {
 	if c.Title != nil {
 		i.Title = strings.TrimSpace(*c.Title)
 	}
-	if i.Title == "" || utf8.RuneCountInString(i.Title) > 200 {
+	if strings.TrimFunc(i.Title, invisible) == "" || utf8.RuneCountInString(i.Title) > 200 {
 		return &ValidationError{Field: "title", Message: "Enter a title of 1 to 200 characters."}
 	}
 	if c.Description != nil {
@@ -89,4 +90,10 @@ func (i *Issue) apply(c Changes) error {
 	}
 	i.UpdatedAt = time.Now().UTC()
 	return nil
+}
+
+// invisible reports whether r shows nothing on its own.
+func invisible(r rune) bool {
+	return unicode.IsSpace(r) || unicode.IsControl(r) ||
+		unicode.In(r, unicode.Cf, unicode.Other_Default_Ignorable_Code_Point, unicode.Variation_Selector)
 }

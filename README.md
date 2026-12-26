@@ -95,7 +95,7 @@ curl -H 'Content-Type: application/json' \
 
 | Field         | Values and defaults                                                                                                                                                                   |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | A title is required. It must contain 1 to 200 Unicode code points after trimming.                                                                                                     |
+| `title`       | A title needs a visible character and 1 to 200 Unicode code points after trimming.                                                                                                    |
 | `description` | The description allows up to 20,000 code points and defaults to an empty string.                                                                                                      |
 | `type`        | Choose `task` (default), `bug` or `story`.                                                                                                                                            |
 | `status`      | Choose `todo` (default), `in-progress`, `in-review` or `done`.                                                                                                                        |
