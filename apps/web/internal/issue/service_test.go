@@ -39,6 +39,8 @@ func TestCreate(t *testing.T) {
 			Type: "story", Status: "in-review", Priority: "low",
 			Labels: []string{strings.Repeat("米", 30), "a", "b", "c", "d", "e", "f", "g", "h", "i"},
 		}},
+		{"repeated labels count once", Changes{Title: new("T"), Labels: &[]string{"a", "b", "a", "b", "a", "b", "a", "b", "a", " A ", "B"}},
+			Issue{Title: "T", Type: "task", Status: "todo", Priority: "medium", Labels: []string{"a", "b"}}},
 		{"explicit todo", Changes{Title: new("T"), Status: new("todo")},
 			Issue{Title: "T", Type: "task", Status: "todo", Priority: "medium", Labels: []string{}}},
 		{"explicit defaults and done", Changes{Title: new("T"), Type: new("task"), Status: new("done"), Priority: new("medium")},

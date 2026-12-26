@@ -73,9 +73,6 @@ func (i *Issue) apply(c Changes) error {
 		}
 	}
 	if c.Labels != nil {
-		if len(*c.Labels) > 10 {
-			return &ValidationError{Field: "labels", Message: "Use at most 10 labels."}
-		}
 		i.Labels = []string{}
 		for _, raw := range *c.Labels {
 			label := strings.ToLower(strings.TrimSpace(raw))
@@ -84,6 +81,9 @@ func (i *Issue) apply(c Changes) error {
 			}
 			if !slices.Contains(i.Labels, label) {
 				i.Labels = append(i.Labels, label)
+				if len(i.Labels) > 10 {
+					return &ValidationError{Field: "labels", Message: "Use at most 10 labels."}
+				}
 			}
 		}
 	}
