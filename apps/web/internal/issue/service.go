@@ -79,7 +79,7 @@ func (i *Issue) apply(c Changes) error {
 		i.Labels = []string{}
 		for _, raw := range *c.Labels {
 			label := strings.ToLower(strings.TrimSpace(raw))
-			if label == "" || utf8.RuneCountInString(label) > 30 || strings.Contains(label, ",") {
+			if strings.TrimFunc(label, invisible) == "" || utf8.RuneCountInString(label) > 30 || strings.Contains(label, ",") {
 				return &ValidationError{Field: "labels", Message: "Use 1 to 30 characters per label, without commas."}
 			}
 			if !slices.Contains(i.Labels, label) {

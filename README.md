@@ -100,7 +100,7 @@ curl -H 'Content-Type: application/json' \
 | `type`        | Choose `task` (default), `bug` or `story`.                                                                                                                                            |
 | `status`      | Choose `todo` (default), `in-progress`, `in-review` or `done`.                                                                                                                        |
 | `priority`    | Choose `low`, `medium` (default) or `high`.                                                                                                                                           |
-| `labels`      | Use up to ten distinct labels of 1 to 30 code points, without commas. Hopper trims each label, converts it to lowercase and keeps the first occurrence in order. The default is `[]`. |
+| `labels`      | Use up to ten distinct labels of 1 to 30 code points, with a visible character and no commas. Hopper trims and lowercases them and keeps first occurrences in order. Default is `[]`. |
 
 The API ignores other input fields. Each response issue includes a database-assigned `number` (displayed as `HOP-1` for number 1) and UTC timestamps `createdAt` and `updatedAt` in RFC 3339 format. A PATCH changes `updatedAt` only when it changes a field value. Deleted numbers are never reused.
 
