@@ -2,6 +2,7 @@ package issue
 
 import (
 	"context"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -37,6 +38,7 @@ func (s Service) Delete(ctx context.Context, number int64) error {
 }
 
 func (i *Issue) apply(c Changes) error {
+	before := *i
 	if c.Title != nil {
 		i.Title = strings.TrimSpace(*c.Title)
 	}
@@ -88,7 +90,9 @@ func (i *Issue) apply(c Changes) error {
 			}
 		}
 	}
-	i.UpdatedAt = time.Now().UTC()
+	if !reflect.DeepEqual(before, *i) {
+		i.UpdatedAt = time.Now().UTC()
+	}
 	return nil
 }
 

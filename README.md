@@ -102,7 +102,7 @@ curl -H 'Content-Type: application/json' \
 | `priority`    | Choose `low`, `medium` (default) or `high`.                                                                                                                                           |
 | `labels`      | Use up to ten distinct labels of 1 to 30 code points, without commas. Hopper trims each label, converts it to lowercase and keeps the first occurrence in order. The default is `[]`. |
 
-The API ignores other input fields. Each response issue includes a database-assigned `number` (displayed as `HOP-1` for number 1) and UTC timestamps `createdAt` and `updatedAt` in RFC 3339 format. Deleted numbers are never reused.
+The API ignores other input fields. Each response issue includes a database-assigned `number` (displayed as `HOP-1` for number 1) and UTC timestamps `createdAt` and `updatedAt` in RFC 3339 format. A PATCH changes `updatedAt` only when it changes a field value. Deleted numbers are never reused.
 
 Errors contain a message and, when applicable, the field to correct.
 
