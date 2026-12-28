@@ -1,11 +1,13 @@
 package sqlite
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"reflect"
 	"sync"
 	"testing"
+	"time"
 
 	"hopper.local/web/internal/issue"
 )
@@ -141,5 +143,29 @@ func TestRelativeDatabasePath(t *testing.T) {
 	items, err := openStore(t, path).List(t.Context())
 	if err != nil || len(items) != 1 {
 		t.Fatalf("second store got %v, %v", items, err)
+	}
+}
+
+func TestStaleDeleteFromAnotherStore(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "hopper.db")
+	ctx := t.Context()
+	first := issue.Service{Store: openStore(t, path)}
+	second := issue.Service{Store: openStore(t, path)}
+	title, description := "Check", "New text"
+	created, err := first.Create(ctx, issue.Changes{Title: &title})
+	if err != nil {
+		t.Fatal(err)
+	}
+	updated, err := first.Update(ctx, created.Number, issue.Changes{Description: &description})
+	if err != nil {
+		t.Fatal(err)
+	}
+	version := created.UpdatedAt.Format(time.RFC3339Nano)
+	if err := second.Delete(ctx, created.Number, &version); !errors.Is(err, issue.ErrConflict) {
+		t.Fatalf("outdated delete returned %v", err)
+	}
+	items, err := first.List(ctx)
+	if err != nil || !reflect.DeepEqual(items, []issue.Issue{updated}) {
+		t.Fatalf("after outdated delete got %+v, %v", items, err)
 	}
 }

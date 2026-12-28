@@ -131,14 +131,27 @@ func (s *Store) Update(ctx context.Context, number int64, change func(*issue.Iss
 	return i, tx.Commit()
 }
 
-func (s *Store) Delete(ctx context.Context, number int64) error {
-	result, err := s.db.ExecContext(ctx, "DELETE FROM issues WHERE number = ?", number)
+func (s *Store) Delete(ctx context.Context, number int64, checks ...func(issue.Issue) error) error {
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
-	n, err := result.RowsAffected()
-	if err == nil && n == 0 {
+	defer tx.Rollback()
+
+	i, err := scan(tx.QueryRowContext(ctx, selectIssues+" WHERE number = ?", number))
+	if errors.Is(err, sql.ErrNoRows) {
 		return issue.ErrNotFound
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	for _, check := range checks {
+		if err := check(i); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM issues WHERE number = ?", number); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

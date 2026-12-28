@@ -95,7 +95,7 @@ export function IssueDialog({ issue, onClose, onSave, onDelete }: Props) {
     setBusy(true);
     setError(null);
     try {
-      await api.delete(issue.number);
+      await api.delete(issue.number, issue.updatedAt);
       onDelete(issue.number);
     } catch (err) {
       setBusy(false);

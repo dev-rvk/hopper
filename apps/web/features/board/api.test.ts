@@ -26,3 +26,16 @@ it("reports other failures when deleting an issue", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
   await expect(api.delete(1)).rejects.toBeInstanceOf(ApiError);
 });
+
+it("sends the version that was read when deleting an issue", async () => {
+  const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal("fetch", fetchMock);
+  await api.delete(1, "2026-01-01T00:00:00Z");
+  expect(fetchMock).toHaveBeenCalledWith(
+    "/api/issues/1",
+    expect.objectContaining({
+      method: "DELETE",
+      headers: expect.objectContaining({ "If-Match": '"2026-01-01T00:00:00Z"' }),
+    }),
+  );
+});

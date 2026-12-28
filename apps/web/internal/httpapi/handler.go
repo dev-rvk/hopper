@@ -65,12 +65,12 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, issue.ErrNotFound)
 		return
 	}
+	if match := r.Header.Get("If-Match"); match != "" {
+		version := strings.Trim(match, `"`)
+		changes.ExpectedVersion = &version
+	}
 	switch r.Method {
 	case http.MethodPatch:
-		if match := r.Header.Get("If-Match"); match != "" {
-			version := strings.Trim(match, `"`)
-			changes.ExpectedVersion = &version
-		}
 		i, err := service.Update(r.Context(), number, changes)
 		if err != nil {
 			writeError(w, err)
@@ -78,7 +78,7 @@ func (h Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, 200, i)
 	case http.MethodDelete:
-		if err := service.Delete(r.Context(), number); err != nil {
+		if err := service.Delete(r.Context(), number, changes.ExpectedVersion); err != nil {
 			writeError(w, err)
 			return
 		}

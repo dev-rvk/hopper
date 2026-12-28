@@ -46,5 +46,6 @@ type Store interface {
 	Create(context.Context, Issue) (Issue, error)
 	// Update applies the change inside the transaction that reads and writes the issue.
 	Update(context.Context, int64, func(*Issue) error) (Issue, error)
-	Delete(context.Context, int64) error
+	// Delete runs any checks inside the transaction that reads and deletes the issue.
+	Delete(context.Context, int64, ...func(Issue) error) error
 }
