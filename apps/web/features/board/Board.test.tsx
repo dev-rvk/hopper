@@ -202,3 +202,18 @@ it("restores the card and unlocks the board when a move gets no answer in ten se
   expect(screen.getByRole("button", { name: /HOP-1/ }).matches(":disabled")).toBe(false);
   expect(screen.getByRole("button", { name: "Create issue" }).matches(":disabled")).toBe(false);
 });
+
+it("keeps the issue when deleting one that has changed elsewhere", async () => {
+  const user = showBoard();
+  await user.click(await screen.findByText(issue.title));
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  const message = "This issue has changed. Copy your text, then reload the page.";
+  fetchMock.mockResolvedValueOnce(Response.json({ error: { message } }, { status: 412 }));
+  await user.click(screen.getByRole("button", { name: "Delete issue" }));
+  expect(new Headers(fetchMock.mock.lastCall?.[1]?.headers).get("If-Match")).toBe(
+    `"${issue.updatedAt}"`,
+  );
+  expect((await screen.findByRole("alert")).textContent).toBe(message);
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.getByRole("button", { name: /HOP-1/, hidden: true })).toBeTruthy();
+});

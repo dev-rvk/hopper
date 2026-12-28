@@ -29,15 +29,25 @@ func (s Service) Create(ctx context.Context, changes Changes) (Issue, error) {
 
 func (s Service) Update(ctx context.Context, number int64, changes Changes) (Issue, error) {
 	return s.Store.Update(ctx, number, func(i *Issue) error {
-		if v := changes.ExpectedVersion; v != nil && *v != i.UpdatedAt.Format(time.RFC3339Nano) {
-			return ErrConflict
+		if err := i.checkVersion(changes.ExpectedVersion); err != nil {
+			return err
 		}
 		return i.apply(changes)
 	})
 }
 
-func (s Service) Delete(ctx context.Context, number int64) error {
-	return s.Store.Delete(ctx, number)
+func (s Service) Delete(ctx context.Context, number int64, expectedVersion *string) error {
+	return s.Store.Delete(ctx, number, func(i Issue) error {
+		return i.checkVersion(expectedVersion)
+	})
+}
+
+// checkVersion accepts any version when expected is nil.
+func (i Issue) checkVersion(expected *string) error {
+	if expected != nil && *expected != i.UpdatedAt.Format(time.RFC3339Nano) {
+		return ErrConflict
+	}
+	return nil
 }
 
 func (i *Issue) apply(c Changes) error {

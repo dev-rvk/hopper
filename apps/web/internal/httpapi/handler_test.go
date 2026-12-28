@@ -207,3 +207,27 @@ func TestStaleUpdate(t *testing.T) {
 		t.Fatalf("patch without If-Match: %+v", updated)
 	}
 }
+
+func TestStaleDelete(t *testing.T) {
+	h := newHandler(t)
+	var created, updated issue.Issue
+	run(t, h, request("POST", "", `{"title":"Check"}`), 201, &created)
+	remove := func(version time.Time) *http.Request {
+		r := request("DELETE", "1", "")
+		r.Header.Set("If-Match", `"`+version.Format(time.RFC3339Nano)+`"`)
+		return r
+	}
+	run(t, h, request("PATCH", "1", `{"description":"New text"}`), 200, &updated)
+	var failure errorResponse
+	run(t, h, remove(created.UpdatedAt), 412, &failure)
+	if failure.Error.Message != "This issue has changed. Copy your text, then reload the page." {
+		t.Fatalf("unexpected error: %+v", failure)
+	}
+	var items []issue.Issue
+	run(t, h, request("GET", "", ""), 200, &items)
+	if len(items) != 1 || items[0].Description != "New text" {
+		t.Fatalf("outdated delete changed the board: %+v", items)
+	}
+	run(t, h, remove(updated.UpdatedAt), 204, nil)
+	run(t, h, remove(updated.UpdatedAt), 404, &failure)
+}

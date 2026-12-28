@@ -51,9 +51,9 @@ export const api = {
   async update(number: number, fields: UpdateIssue, options?: UpdateOptions): Promise<Issue> {
     return (await request(`/${number}`, "PATCH", fields, options)).json();
   },
-  async delete(number: number) {
+  async delete(number: number, version?: string) {
     try {
-      await request(`/${number}`, "DELETE");
+      await request(`/${number}`, "DELETE", undefined, { version });
     } catch (error) {
       // The issue is already gone, for example after a delete in another tab.
       if (!(error instanceof ApiError && error.status === 404)) throw error;
